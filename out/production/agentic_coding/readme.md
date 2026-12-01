@@ -6,13 +6,14 @@ Yassir (GitHub: [yxssir92](https://github.com/yxssir92))
 
 ## Projektbeschreibung
 
-Ein einfaches Wordle-Spiel für die Konsole als persönliches Semesterprojekt.
-Der Spieler errät ein deutsches Wort mit fünf Buchstaben und hat dafür sechs Versuche.
-Nach jeder gültigen Eingabe gibt es Hinweise zu den einzelnen Buchstaben.
+Ein einfaches Wordle-Spiel als persönliches Semesterprojekt. Zu Beginn wählst
+du Deutsch oder Englisch. Danach errätst du ein Wort mit fünf Buchstaben in
+höchstens sechs Versuchen. Es gibt je 50 deutsche und englische Lösungswörter.
+Auch die Spieltexte passen sich der gewählten Sprache an.
 
-Das Projekt verwendet strukturierte Programmierung in Java: eine einfache Klasse,
+Das Projekt verwendet strukturierte Programmierung in einer einfachen Java-Klasse:
 Arrays, Methoden, Bedingungen und Schleifen. Es verwendet keine Vererbung,
-Collections, Interfaces, Streams, Lambdas oder Frameworks.
+Interfaces, Collections, Streams, Lambdas oder Frameworks.
 
 ## Voraussetzungen und Start
 
@@ -29,38 +30,41 @@ die `main`-Methode in `Wordle.java` starten.
 
 ## Spielregeln
 
-- Gib ein Wort mit genau fünf Buchstaben von A bis Z ein.
-- Kleinbuchstaben werden automatisch in Großbuchstaben umgewandelt.
+- Sprache wählen: `1` = Englisch, `2` = Deutsch.
+- Ein Ratewort mit genau fünf Buchstaben von A bis Z eingeben.
+- Groß- und Kleinschreibung sowie äußere Leerzeichen werden vereinheitlicht.
 - Ungültige Eingaben verbrauchen keinen Versuch.
-- `G`: Der Buchstabe steht an der richtigen Position.
-- `Y`: Der Buchstabe kommt im Wort an einer anderen Position vor.
-- `X`: Für diesen Buchstaben gibt es keinen passenden, noch freien Treffer.
-- Mehrfach vorkommende Buchstaben werden nur so oft berücksichtigt, wie sie im gesuchten Wort vorhanden sind.
-- Nach sechs falschen Versuchen wird das Wort angezeigt.
-- Mit `j` startet anschließend eine weitere Runde. Jede andere Antwort beendet das Spiel.
+- In der Ausgabe bedeutet ein **Großbuchstabe**: richtige Position.
+- Ein **Kleinbuchstabe** bedeutet: im Lösungswort, andere Position.
+- Ein **Bindestrich** bedeutet: kein passender freier Treffer mehr vorhanden.
+- Doppelte Buchstaben werden nur so oft zugeordnet, wie sie in der Lösung vorkommen.
+- Nach sechs falschen Tipps wird die Lösung angezeigt.
+- Neue Runde: Deutsch mit `j`, Englisch mit `y`. Jede andere Antwort beendet das Spiel.
+- Die Sprache bleibt für weitere Runden erhalten.
 
-Beispiel: Für das gesuchte Wort `LAMPE` und die Eingabe `ALARM` erscheint:
+Beispiel für Lösung `LAMPE` und Tipp `LAGER`:
 
 ```text
-A[Y] L[Y] A[X] R[X] M[Y]
+L A - e -
 ```
 
-Zur Vereinfachung akzeptiert das Spiel jede Eingabe aus fünf Buchstaben ohne
-Wörterbuchprüfung. Die zehn möglichen Lösungswörter stehen direkt im Code.
-Es gibt keinen Tagesmodus und keine farbige Terminalausgabe.
+Alle Lösungswörter stehen direkt im Code. Zur Vereinfachung gibt es keine
+Wörterbuchprüfung für Ratewörter, keinen Tagesmodus und keine gespeicherten Ergebnisse.
 
 ## Projektdateien
 
-- `Wordle.java`: der vollständige Programmcode mit Kommentaren.
-- `readme.md`: Beschreibung, Autor und Startanleitung.
-- [`manual.md`](manual.md): Bedienungsanleitung mit einem Beispiel.
-- [`features.md`](features.md): sieben nummerierte Funktionen mit Häkchen, Beispielen und Prüfkriterien.
+- `Wordle.java`: vollständiger Programmcode mit Kommentaren.
+- `README.md`: Beschreibung, Autor und Startanleitung.
+- [manual.md](manual.md): Bedienungsanleitung mit Beispielen in beiden Sprachen.
+- [features.md](features.md): acht nummerierte Funktionen mit Häkchen und Prüfkriterien.
 - `agents.md`: grundlegende Anweisungen für die Projektarbeit.
-- `code-erklaerung.md`: Erklärung des Codes für Einsteiger.
+- [code-erklaerung.md](code-erklaerung.md): Erklärung des Codes für Einsteiger.
 - `yassir_git_project.txt`: Repository-Link für die alternative Abgabe.
 
 ## Abgabe
 
 Das Projekt kann als `wordle-yassir.zip` oder über die Textdatei
-`yassir_git_project.txt` abgegeben werden. Vor einer Abgabe über den Repository-Link
-müssen die Projektdateien in das verbundene Git-Repository hochgeladen sein.
+`yassir_git_project.txt` abgegeben werden. Für die Abgabe über den Git-Link
+müssen die aktuellen Projektdateien im Repository auf GitHub liegen.
+Für die Endabgabe ist zusätzlich ein etwa dreiminütiges Video erforderlich,
+das die Bedienung und die umgesetzten Features zeigt.

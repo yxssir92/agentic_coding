@@ -2,116 +2,183 @@
 
 Autor: Yassir (GitHub: yxssir92)
 
-Lies die Methoden am besten in dieser Reihenfolge: `main`, `playRound`, `isValidGuess`, `showFeedback`.
+Das Programm besteht weiterhin aus einer einzigen Klasse `Wordle`. Es gibt
+fünf Methoden: `main`, `chooseLanguage`, `playRound`, `isValidGuess` und
+`showFeedback`. Die zusätzlichen Wörter und Texte benötigen mehr Zeilen,
+aber die verwendeten Sprachmittel bleiben Arrays, Bedingungen und Schleifen.
 
-## 1. Die Klasse und die Imports
+## 1. Klasse, Imports und Methoden
 
-`public class Wordle` ist die einzige selbst geschriebene Klasse. Eine Klasse ist hier einfach der Rahmen für unser Programm. Die Datei heißt deshalb `Wordle.java`.
+`public class Wordle` ist der Rahmen des Programms und steht in `Wordle.java`.
+Die Imports stellen drei Hilfsmittel aus der Standardbibliothek bereit:
 
-Die drei Imports stellen Hilfsmittel aus der Java-Standardbibliothek bereit:
+- `Scanner` liest Konsoleneingaben.
+- `Random` liefert eine zufällige Zahl für die Wortauswahl.
+- `Locale.ROOT` macht die Umwandlung von Texten unabhängig von der Systemsprache.
 
-- `Scanner` liest Eingaben aus der Konsole.
-- `Random` wählt eine zufällige Zahl aus.
-- `Locale.ROOT` sorgt dafür, dass die Umwandlung in Groß- oder Kleinbuchstaben unabhängig von der eingestellten Systemsprache gleich funktioniert.
+Bei `public static void main(String[] args)` bedeutet `public`: von außen
+aufrufbar. `static` erlaubt den Aufruf ohne eigenes Wordle-Objekt. `void`
+bedeutet, dass kein Ergebniswert zurückgegeben wird. `args` enthält mögliche
+Startargumente; dieses Spiel verwendet sie nicht.
 
-Wir verwenden keine Collections und keine Vererbung. Die Hilfsmittel sind normale Bibliotheksaufrufe.
+Eine Methode erhält Informationen über ihre Parameter. Sie kann mit `return`
+enden und dabei einen Wert zurückgeben, wenn ihr Rückgabetyp nicht `void` ist.
 
-## 2. `main`: Hier startet das Programm
+## 2. `main`: Wörter, Sprache und Spielwiederholung
 
-Java startet bei `public static void main(String[] args)`.
+`germanWords` und `englishWords` sind zwei `String[]`-Arrays mit jeweils
+50 Wörtern. Ein Array ist eine feste Folge von Werten, ein `String` ein Text.
+Die Arrays enthalten nur Wörter mit fünf Großbuchstaben von A bis Z.
+So brauchen wir keine Datei und keinen Download für die Wortlisten.
 
-- `public` bedeutet: Die Methode ist von außen aufrufbar.
-- `static` bedeutet: Wir müssen kein eigenes Wordle-Objekt erstellen, um die Methode aufzurufen.
-- `void` bedeutet: Die Methode liefert keinen Ergebniswert zurück.
-- `String[] args` enthält mögliche Startargumente. In diesem Spiel verwenden wir sie nicht.
+Zuerst erstellt `main` den Eingabeleser und ruft `chooseLanguage(scanner)` auf.
+Das Ergebnis wird als ganze Zahl in `language` gespeichert. `0` bedeutet,
+dass die Eingabe geschlossen wurde. In diesem Fall endet `main` sofort.
 
-`String[] words` ist ein Array, also eine feste Folge von Texten. Ein einzelner Text hat den Typ `String`. Unsere Wortliste enthält zehn Wörter mit je fünf Buchstaben.
+```java
+boolean english = language == 1;
+```
 
-Array-Positionen beginnen bei **0**. Bei zehn Wörtern sind die Positionen daher 0 bis 9. `random.nextInt(words.length)` liefert eine zufällige Zahl in genau diesem Bereich. `words[wordIndex]` liest das Wort an dieser Position.
+Ein `boolean` ist entweder `true` oder `false`. Der Vergleich `language == 1`
+ergibt `true`, wenn Englisch gewählt wurde, andernfalls `false`.
 
-`new Scanner(System.in)` erstellt den Eingabeleser. `System.in` steht für die Konsoleneingabe. `System.out.println(...)` gibt Text aus und beginnt danach eine neue Zeile. `System.out.print(...)` bleibt in derselben Zeile.
+Mit `if (english)` entscheidet das Programm, welche Wortliste und Texte es nutzt:
 
-Die `while`-Schleife wiederholt das Spiel, solange `playAgain.equals("j")` wahr ist. `equals` vergleicht den Inhalt von Texten. Für Textvergleiche verwenden wir nicht `==`.
+```java
+if (english) {
+    words = englishWords;
+    yesAnswer = "y";
+} else {
+    words = germanWords;
+    yesAnswer = "j";
+}
+```
 
-Nach der Runde lesen wir die Antwort ein. Nur `j` startet eine weitere Runde; jede andere Antwort beendet das Spiel. `trim()` entfernt Leerzeichen am Anfang und Ende. `toLowerCase(Locale.ROOT)` macht aus `J` ein `j`.
+`words` verweist danach auf das passende Array; es wird keine weitere Wortliste
+kopiert. `yesAnswer` speichert die Antwort, die eine neue Runde startet.
+Das Spiel läuft, solange `playAgain.equals(yesAnswer)` wahr ist. Bei Strings
+vergleicht `equals` den Inhalt; `==` ist dafür nicht geeignet.
 
-`hasNextLine()` prüft, ob noch eine Eingabe gelesen werden kann. Damit beendet sich das Programm auch sauber, wenn die Eingabe geschlossen wird. Am Ende schließt `scanner.close()` den Eingabeleser.
+`random.nextInt(words.length)` liefert einen gültigen Array-Index. Die Zählung
+beginnt bei 0. Bei 50 Wörtern sind die Indizes 0 bis 49. `words[wordIndex]`
+liest das gewählte Wort aus dem Array.
 
-## 3. `playRound`: Eine Runde mit sechs Versuchen
+`playRound(scanner, secretWord, english)` bekommt nun auch die Sprachinformation.
+Nach einer Runde wird die Antwort mit `trim()` und `toLowerCase(Locale.ROOT)`
+vereinheitlicht: Aus `  Y  ` wird beispielsweise `y`. Die Sprache bleibt
+für die ganze Spielschleife gleich.
 
-Die Methode erhält zwei Parameter: den Eingabeleser `scanner` und das gesuchte Wort `secretWord`. Parameter sind Werte, die eine Methode beim Aufruf bekommt.
+`System.out.println` gibt eine Zeile aus, `System.out.print` bleibt in derselben
+Zeile. `scanner.close()` schließt am Programmende den Eingabeleser.
 
-`int attempt = 1` legt eine ganze Zahl an. Die Schleife läuft, solange diese Zahl höchstens 6 ist.
+## 3. `chooseLanguage`: Ein kleines Auswahlmenü
 
-`scanner.nextLine()` liest eine ganze Eingabezeile. Wir entfernen äußere Leerzeichen und wandeln den Text in Großbuchstaben um. So wird beispielsweise `apfel` zu `APFEL`.
+Die Methode liefert eine ganze Zahl zurück: 1 für Englisch oder 2 für Deutsch.
+Sie liest eine Zeile als Text, damit auch Eingaben wie `abc` ohne Absturz
+behandelt werden können. Eine Zahlenumwandlung ist nicht erforderlich.
 
-Danach ruft das Programm `isValidGuess(guess)` auf. Das Ausrufezeichen `!` bedeutet „nicht“. `if (!isValidGuess(guess))` bedeutet daher: „Wenn die Eingabe nicht gültig ist“.
+`while (true)` wiederholt die Abfrage. Bei `1` oder `2` beendet `return` die
+Methode und liefert die Auswahl zurück. Bei einer falschen Antwort geht es
+mit einer Fehlermeldung wieder zum Anfang der Schleife.
 
-Eine ungültige Eingabe führt zu `continue`. Das springt direkt zum nächsten Schleifendurchlauf. Weil `attempt++` erst weiter unten steht, wird dabei kein Versuch verbraucht.
+`scanner.hasNextLine()` prüft, ob noch eine Zeile gelesen werden kann. Wenn
+die Eingabe geschlossen ist, liefert die Methode 0 zurück. So entsteht
+auch dann keine endlose Abfrage.
 
-Bei einer gültigen Eingabe zeigt `showFeedback` die Hinweise an. Stimmt der Text mit dem gesuchten Wort überein, gibt das Programm den Sieg aus. `return` beendet dann die Methode sofort.
+## 4. `playRound`: Bis zu sechs Versuche
 
-Wenn das Wort falsch war, erhöht `attempt++` die Versuchszahl um eins. Nach dem sechsten falschen Versuch endet die Schleife und das Programm verrät das gesuchte Wort.
+Die Methode erhält den Eingabeleser, das Lösungswort und `english`. Die
+`if`/`else`-Blöcke verwenden `english` ausschließlich für die Spieltexte.
+Die Regeln sind in beiden Sprachen gleich.
 
-## 4. `isValidGuess`: Die Eingabe prüfen
+`int attempt = 1` zählt die Versuche. `while (attempt <= 6)` begrenzt die Runde.
+Eine Eingabe wird mit `nextLine()` eingelesen, mit `trim()` außen von Leerzeichen
+befreit und mit `toUpperCase(Locale.ROOT)` vereinheitlicht. Ein klein geschriebener
+Tipp wird also intern genauso bewertet wie ein groß geschriebener Tipp.
 
-Diese Methode liefert einen `boolean`, also `true` (wahr) oder `false` (falsch).
+`if (!isValidGuess(guess))` bedeutet: Wenn der Tipp nicht gültig ist. `!`
+bedeutet „nicht“. `continue` springt dann zum nächsten Schleifendurchlauf.
+Weil `attempt++` erst weiter unten steht, kostet das keinen Versuch.
 
-Zuerst wird die Länge geprüft. Ist sie nicht 5, liefert die Methode sofort `false` zurück. `!=` bedeutet „ungleich“.
+Nach einem gültigen Tipp zeigt `showFeedback` die Hinweise an. `guess.equals(secretWord)`
+prüft auf Sieg. Bei einem Sieg beendet `return` die Runde sofort.
+Andernfalls erhöht `attempt++` die Versuchszahl um eins. Nach dem sechsten
+falschen Tipp endet die Schleife mit einer Verlustmeldung und der Lösung.
 
-Danach prüft eine `for`-Schleife jeden Buchstaben:
+## 5. `isValidGuess`: Fünf Buchstaben prüfen
+
+Diese Methode liefert `true` oder `false`. Zuerst muss `guess.length()` gleich
+5 sein. `!=` bedeutet „ungleich“.
 
 ```java
 for (int i = 0; i < guess.length(); i++)
 ```
 
-Die Schleife startet bei Position 0. Sie läuft, solange die Position kleiner als die Textlänge ist. Nach jedem Durchlauf erhöht `i++` die Position um eins.
+Die Schleife startet bei Position 0, prüft alle Zeichen und erhöht `i` nach
+jedem Durchlauf um eins. `guess.charAt(i)` liest das Zeichen an Position `i`.
+Ein einzelnes Zeichen heißt `char` und steht in einfachen Anführungszeichen,
+zum Beispiel `'A'`. Ein Text steht in doppelten Anführungszeichen, etwa `"APPLE"`.
 
-`guess.charAt(i)` liest das Zeichen an Position `i`. Ein einzelnes Zeichen hat den Typ `char`. Zeichen stehen in einfachen Anführungszeichen, zum Beispiel `'A'`; Texte stehen in doppelten Anführungszeichen, zum Beispiel `"APFEL"`.
+`letter < 'A' || letter > 'Z'` prüft, ob das Zeichen außerhalb von A bis Z liegt.
+`||` bedeutet „oder“. Das Spiel prüft kein Wörterbuch: Die Sprache bestimmt
+die Lösungswortliste, nicht die erlaubten Ratewörter.
 
-Die Bedingung `letter < 'A' || letter > 'Z'` erkennt Zeichen außerhalb von A bis Z. `||` bedeutet „oder“. Zahlen, Umlaute, Satzzeichen und Leerzeichen innerhalb des Wortes werden abgewiesen.
+## 6. `showFeedback`: Deine neue Buchstabenanzeige
 
-Wenn alle Prüfungen bestanden sind, liefert die Methode `true`. Sie prüft nicht, ob das eingegebene Wort tatsächlich im Wörterbuch existiert. Das hält das Projekt klein.
+```java
+char[] hints = {'-', '-', '-', '-', '-'};
+boolean[] used = new boolean[5];
+```
 
-## 5. `showFeedback`: Die Buchstaben vergleichen
+`hints` speichert fünf sichtbare Hinweise. Ohne passenden Treffer bleibt ein
+Bindestrich stehen. `used` merkt, welche Positionen der Lösung bereits
+zugeordnet wurden. Ein neues `boolean`-Array enthält zunächst nur `false`.
 
-Das ist die anspruchsvollste Stelle im Programm. Wir brauchen zwei Arrays mit je fünf Plätzen:
+**Erster Durchgang:** Gleiche Zeichen an derselben Position sind richtig.
+Wir schreiben den Großbuchstaben aus `guess` direkt nach `hints[i]` und setzen
+`used[i]` auf `true`. Die Eingabe wurde vorher in Großbuchstaben umgewandelt.
 
-- `hints` speichert den Hinweis für jede Position des Ratewortes. Am Anfang steht überall `X`.
-- `used` merkt für jede Position des gesuchten Wortes, ob deren Buchstabe bereits zugeordnet wurde. Ein neues `boolean`-Array enthält zunächst nur `false`.
+**Zweiter Durchgang:** Nur für Zeichen, die nicht an der richtigen Stelle
+stehen, suchen wir nach freien passenden Buchstaben in der Lösung.
+Die äußere Schleife mit `i` prüft den Tipp, die innere mit `j` die Lösung.
 
-**Erster Durchgang:** Wir vergleichen die Buchstaben an derselben Position. Sind sie gleich, setzen wir den Hinweis auf `G` und markieren die Position im gesuchten Wort als verwendet.
+```java
+if (!used[j] && guess.charAt(i) == secretWord.charAt(j))
+```
 
-**Zweiter Durchgang:** Für jeden noch nicht grünen Buchstaben suchen wir eine freie passende Position im gesuchten Wort. Die äußere Schleife mit `i` läuft durch das Ratewort. Die innere Schleife mit `j` sucht im gesuchten Wort.
+Das bedeutet: Die Position ist noch frei **und** die Zeichen stimmen überein.
+`&&` bedeutet „und“. Einzelne Zeichen dürfen mit `==` verglichen werden.
+Bei einem Treffer schreibt diese Zeile den Kleinbuchstaben in die Ausgabe:
 
-`!used[j] && guess.charAt(i) == secretWord.charAt(j)` bedeutet: „Die Position wurde noch nicht verwendet **und** die beiden Buchstaben sind gleich.“ `&&` bedeutet „und“. Bei einzelnen Zeichen dürfen wir `==` zum Vergleich verwenden.
+```java
+hints[i] = Character.toLowerCase(guess.charAt(i));
+```
 
-Bei einem Treffer setzen wir den Hinweis auf `Y` und die gefundene Position auf verwendet. `break` beendet die innere Suchschleife, weil dieser Ratebuchstabe nun zugeordnet ist.
-
-Findet die Suche keinen freien passenden Buchstaben, bleibt der Hinweis `X`.
+`Character.toLowerCase` wandelt ein einzelnes Zeichen in einen Kleinbuchstaben
+um. Danach markieren wir die Lösungsposition als verwendet. `break` beendet
+nur die innere Suchschleife, damit ein Ratebuchstabe nicht mehrere Treffer erhält.
+Die letzte Schleife gibt die fünf Hinweise mit Leerzeichen dazwischen aus.
 
 ### Warum zwei Durchgänge?
 
-Gesuchtes Wort: `LAMPE`. Ratewort: `ALARM`.
+Lösung `SONNE`, Tipp `NNNNN`: Die Ausgabe ist `- - N N -`.
+Nur die N an Position 3 und 4 stehen richtig. Diese Positionen werden zuerst
+belegt. Für die übrigen N ist danach kein freier Treffer mehr übrig.
 
-Die Ausgabe ist:
+Lösung `LAMPE`, Tipp `LAGER`: `L A - e -`.
+L und A stehen richtig, E gehört an eine andere Stelle, G und R sind nicht enthalten.
 
-```text
-A[Y] L[Y] A[X] R[X] M[Y]
-```
+Lösung `APPLE`, Tipp `ALARM`: `A l - - -`.
+Das erste A ist richtig, L ist enthalten. Für das zweite A bleibt kein Treffer.
 
-Im gesuchten Wort gibt es nur ein A. Deshalb darf nur eines der beiden geratenen A einen gelben Hinweis bekommen.
+## 7. Selbst ausprobieren
 
-Ein weiteres Beispiel: Gesuchtes Wort `SONNE`, Ratewort `NNNNN`. Hier erhalten nur die N an Position 3 und 4 ein G. Die anderen N erhalten X. Richtige Positionen werden zuerst vergeben, damit ihnen kein gelber Treffer den Buchstaben wegnimmt.
+1. Wähle zunächst `3`: Das Programm muss erneut nach der Sprache fragen.
+2. Wähle `1`: Die Spieltexte müssen Englisch sein.
+3. Gib `abc` oder `ab12c` ein: Der Versuch darf nicht verbraucht werden.
+4. Wähle nach einer verlorenen Runde `y`: Die neue Runde muss wieder bei 1 beginnen.
+5. Starte das Programm neu und wähle `2`: Jetzt gelten deutsche Texte und `j` für eine weitere Runde.
 
-Die letzte Schleife gibt jeden Ratebuchstaben zusammen mit seinem Hinweis aus.
-
-## 6. Selbst ausprobieren
-
-1. Starte das Spiel und gib `abc` ein. Die Versuchszahl muss gleich bleiben.
-2. Gib `ab12c` ein. Diese Eingabe muss ebenfalls abgewiesen werden.
-3. Gib ein Wort aus der Wortliste ein und lies die Hinweise.
-4. Zum Üben kannst du die Wortliste vorübergehend auf `{"APFEL"}` reduzieren. Dann kennst du das gesuchte Wort und kannst Sieg und Niederlage gezielt ausprobieren.
-5. Stelle danach die ursprüngliche Wortliste wieder her.
-
-Für den Einstieg kannst du den Tagesmodus, Statistiken und echte Farben weglassen. Die vorhandenen sieben Funktionen erfüllen bereits die Mindestanzahl der Aufgabe.
+Für einen gezielten Siegtest kannst du vorübergehend `englishWords` auf
+`{"APPLE"}` reduzieren, neu kompilieren und nach Auswahl 1 `apple` eingeben.
+Stelle danach die vollständige Wortliste wieder her und kompiliere erneut.

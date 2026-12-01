@@ -2,154 +2,140 @@
 
 **Autor:** Yassir (GitHub: yxssir92)
 
-**Stand:** 10. November 2026
+**Stand:** 1. Dezember 2026
 
 **Status:** ✅ markiert ein umgesetztes Feature.
 
 ## Projektziel
 
-Der Spieler errät ein verborgenes deutsches Wort mit fünf Buchstaben in
-höchstens sechs Versuchen. Hinweise nach jedem gültigen Tipp helfen beim Raten.
-Jedes Feature wird durch Beschreibung, Beispiel und Prüfkriterien konkretisiert.
+Der Spieler errät ein verborgenes deutsches oder englisches Wort mit fünf
+Buchstaben in höchstens sechs Versuchen. Jedes Feature ist mit Verhalten,
+Beispielen und Prüfkriterien beschrieben.
 
-## 1. Zufälliges Lösungswort auswählen ✅
+## 1. Zufälliges Lösungswort aus einer größeren Wortliste auswählen ✅
 
-**Beschreibung:** Zu Beginn jeder Runde wählt das Programm zufällig eines von
-zehn Wörtern aus. Die Lösung bleibt während der Runde gleich und wird vor
-dem Raten nicht angezeigt.
+**Beschreibung:** Pro Sprache gibt es ein Array mit 50 Lösungswörtern. Jede
+Runde wählt zufällig ein Wort aus der zur Sprache passenden Liste aus.
+Die Lösung bleibt während der Runde gleich und wird vorher nicht angezeigt.
 
-**Wortliste:** APFEL, BLUME, LAMPE, TISCH, WOLKE, KATZE, HUNDE, SONNE, REGEN, RADIO.
+**Beispiele:** Deutsch: APFEL, BLUME, LAMPE, SONNE, INSEL.
+Englisch: APPLE, CHAIR, CLOUD, HOUSE, STONE.
 
-**Beispiel:** In einer Runde wird BLUME ausgewählt. Eine weitere Runde kann
-ein anderes Wort oder erneut BLUME auswählen.
-
-**Prüfkriterien:** Die Lösung stammt aus der Liste und hat fünf Buchstaben.
-Vor dem ersten Tipp ist sie verborgen. Jede neue Runde wählt erneut eine
-Lösung; ein anderes Wort ist dabei nicht garantiert.
+**Prüfkriterien:** Beide Arrays enthalten jeweils 50 unterschiedliche Wörter
+mit fünf Buchstaben von A bis Z. Ein englisches Spiel wählt ausschließlich
+aus dem englischen Array, ein deutsches aus dem deutschen Array.
+Jede Runde wählt erneut aus; dasselbe Wort darf mehrfach vorkommen.
 
 ## 2. Ratewort einlesen und prüfen ✅
 
-**Beschreibung:** Der Spieler gibt ein Wort ein und bestätigt mit Enter.
-Das Programm entfernt äußere Leerzeichen und wandelt die Eingabe in
-Großbuchstaben um. Danach muss sie genau fünf Buchstaben von A bis Z enthalten.
-Ungültige Eingaben führen zu einer Fehlermeldung und verbrauchen keinen Versuch.
+**Beschreibung:** Eine Eingabe wird mit Enter bestätigt. Das Programm entfernt
+äußere Leerzeichen und wandelt die Eingabe in Großbuchstaben um. Danach muss
+sie aus genau fünf Buchstaben von A bis Z bestehen. Ungültige Eingaben führen
+zu einer Fehlermeldung in der gewählten Sprache und verbrauchen keinen Versuch.
 
-**Beispiel:** `  apfel  ` wird als APFEL verarbeitet. ABC, ABCDEF, AB12C,
-AB CD und eine leere Eingabe sind ungültig.
+**Beispiele:** `  apfel  ` wird als APFEL verarbeitet. `apple` wird als APPLE
+verarbeitet. ABC, ABCDEF, AB12C, AB CD und leere Eingaben sind ungültig.
 
-**Prüfkriterien:** Gültige Eingaben werden bewertet. Nach einer ungültigen
-Eingabe bleibt die Versuchszahl gleich. Auch ZZZZZ wird akzeptiert:
-Ratewörter werden nicht mit einem Wörterbuch abgeglichen.
+**Prüfkriterien:** Nach ungültigen Eingaben bleibt die Versuchszahl gleich.
+Auch ZZZZZ wird akzeptiert: Die Ratewörter werden nicht mit einem Wörterbuch
+oder einer Sprachliste abgeglichen.
 
-## 3. Hinweise zu jedem Buchstaben anzeigen ✅
+## 3. Hinweise mit Großbuchstaben, Kleinbuchstaben und Bindestrichen anzeigen ✅
 
-**Beschreibung:** Nach jedem gültigen Tipp zeigt das Programm die fünf
-Ratebuchstaben mit je einem Hinweis an. Diese Hinweise helfen beim nächsten Tipp.
+**Beschreibung:** Die Ausgabe enthält fünf durch Leerzeichen getrennte Hinweise.
+Jeder Platz entspricht einer Position des Ratewortes.
 
-| Hinweis | Bedeutung |
+| Anzeige | Bedeutung |
 | --- | --- |
-| G | Richtiger Buchstabe an der richtigen Position. |
-| Y | Der Buchstabe passt zu einer noch freien anderen Position im Lösungswort. |
-| X | Für diesen Buchstaben ist kein passender Treffer mehr verfügbar. |
+| Großbuchstabe | Richtiger Buchstabe an der richtigen Position. |
+| Kleinbuchstabe | Der Buchstabe passt zu einer noch freien anderen Position. |
+| Bindestrich `-` | Für diesen Buchstaben gibt es keinen freien Treffer mehr. |
 
-**Beispiel:** Lösung LAMPE, Eingabe ALARM:
+**Beispiel:** Lösung LAMPE, Eingabe LAGER:
 
 ```text
-A[Y] L[Y] A[X] R[X] M[Y]
+L A - e -
 ```
 
-**Prüfkriterien:** Alle fünf Buchstaben erscheinen in der eingegebenen
-Reihenfolge und erhalten genau einen Hinweis. Eine vollständig richtige
-Eingabe erhält fünf G. Ein Buchstabe, der nicht in der Lösung vorkommt, erhält X.
+**Prüfkriterien:** Ein richtiges Wort wird vollständig groß ausgegeben, ein
+Tipp ohne Treffer als `- - - - -`. Die Schreibweise des Tipps beeinflusst
+nur die Eingabe, nicht die Hinweisbewertung. Es erscheinen keine G/Y/X-Codes.
 
 ## 4. Mehrfach vorkommende Buchstaben korrekt bewerten ✅
 
-**Beschreibung:** Ein Buchstabe darf nur so oft einen passenden Hinweis erhalten,
-wie er in der Lösung vorkommt. Richtige Positionen (G) haben Vorrang vor
-Treffern an anderen Positionen (Y). Jede Position der Lösung wird höchstens
-einmal zugeordnet.
+**Beschreibung:** Jede Position der Lösung wird höchstens einmal zugeordnet.
+Richtige Positionen werden zuerst vergeben, danach Treffer an anderen Stellen.
 
-**Beispiel:** Lösung SONNE, Eingabe NNNNN:
+**Beispiele:** Lösung SONNE, Tipp NNNNN ergibt `- - N N -`.
+Lösung LAMPE, Tipp ALARM ergibt `a l - - m`.
+Lösung APPLE, Tipp ALARM ergibt `A l - - -`.
 
-```text
-N[X] N[X] N[G] N[G] N[X]
-```
+**Prüfkriterien:** Nur so viele Ratebuchstaben erhalten Groß- oder
+Kleinbuchstaben, wie passende Buchstaben in der Lösung verfügbar sind.
+Ein zusätzlicher doppelter Buchstabe wird zum Bindestrich.
 
-**Prüfkriterien:** Nur das dritte und vierte N erhalten G. Die übrigen N
-erhalten X, weil die Lösung nur zwei N enthält. Bei Lösung LAMPE und
-Eingabe ALARM erhält nur eines der beiden A ein Y.
+## 5. Versuche anzeigen und auf sechs begrenzen ✅
 
-## 5. Versuche anzeigen und begrenzen ✅
+**Beschreibung:** Vor jedem Tipp wird die Versuchszahl angezeigt. Nur ein
+gültiger falscher Tipp erhöht sie. Jede Runde hat höchstens sechs Versuche.
 
-**Beschreibung:** Vor jeder Eingabe erscheint die aktuelle Versuchszahl.
-Ein gültiger falscher Tipp verbraucht einen Versuch. Eine Runde hat
-höchstens sechs gültige Versuche.
+**Beispiele:** Deutsch: `Versuch 2/6 - Dein Wort:`.
+Englisch: `Attempt 2/6 - Your word:`.
 
-**Beispiel:** Nach dem ersten gültigen falschen Tipp erscheint
-`Versuch 2/6 - Dein Wort:`.
-
-**Prüfkriterien:** Jede Runde beginnt bei Versuch 1/6. Ungültige Eingaben
-erhöhen die Zahl nicht. Es gibt keinen siebten Versuch. Auch im sechsten
-Versuch kann der Spieler noch gewinnen.
+**Prüfkriterien:** Neue Runden beginnen bei 1. Ungültige Tipps erhöhen die Zahl
+nicht. Es gibt keinen siebten Versuch. Ein Sieg ist auch im sechsten Versuch möglich.
 
 ## 6. Sieg oder Niederlage erkennen ✅
 
-**Beschreibung:** Bei einer richtigen Eingabe endet die Runde sofort.
-Das Programm meldet den Sieg und die Anzahl der benötigten Versuche.
-Nach sechs gültigen falschen Tipps meldet es eine Niederlage und verrät die Lösung.
+**Beschreibung:** Ein richtiger Tipp beendet die Runde sofort. Das Programm
+zeigt eine Gewinnmeldung mit der Zahl der Versuche an. Nach sechs falschen
+Tipps zeigt es die Niederlage und die richtige Lösung. Die Texte passen zur Sprache.
 
-**Beispiel:** Lösung APFEL, richtiger erster Tipp:
+**Beispiele:** Deutsch: `Gewonnen! Du hast 1 Versuch(e) gebraucht.`.
+Englisch: `You won in 1 attempt(s)!`.
+Bei einer englischen Niederlage mit Lösung APPLE: `You lost. The word was: APPLE`.
 
-```text
-Gewonnen! Du hast 1 Versuch(e) gebraucht.
-```
-
-Nach sechs falschen Tipps erscheint bei derselben Lösung:
-
-```text
-Leider verloren. Das Wort war: APFEL
-```
-
-**Prüfkriterien:** Nach einem Sieg wird kein weiterer Rateversuch angefordert.
-Bei einer Niederlage wird die richtige Lösung angezeigt. Eine abgeschlossene
-Runde meldet entweder Sieg oder Niederlage, niemals beides.
+**Prüfkriterien:** Nach einem Sieg wird kein weiterer Tipp angefordert.
+Nach sechs falschen Tipps wird die Lösung verraten. Eine Runde endet entweder
+mit Sieg oder Niederlage, nicht mit beidem.
 
 ## 7. Weitere Runde starten oder Spiel beenden ✅
 
-**Beschreibung:** Nach einer Runde fragt das Programm
-`Noch einmal spielen? (j/n)`. Mit j startet eine neue Runde mit erneut
-ausgewähltem Wort und sechs Versuchen. Jede andere Antwort beendet das Spiel.
+**Beschreibung:** Nach der Runde kann der Spieler erneut spielen. Deutsch
+verwendet `j`, Englisch `y`. Jede andere Antwort beendet das Programm.
 
-**Beispiel:** J startet eine neue Runde. Bei n erscheint
-`Danke fürs Spielen!` und das Programm endet.
+**Beispiele:** Deutsch: `Noch einmal spielen? (j/n)`.
+Englisch: `Play again? (y/n)`.
 
-**Prüfkriterien:** j, J und `  j  ` starten eine Runde bei Versuch 1/6.
-n beendet das Programm. Wird die Konsoleneingabe geschlossen, beendet sich
-das Programm ohne Fehler durch den Eingabeleser.
+**Prüfkriterien:** Großschreibung und äußere Leerzeichen sind bei der Antwort
+erlaubt. Eine neue Runde beginnt bei Versuch 1 mit erneut ausgewähltem Wort
+aus derselben Sprache. `n` beendet das Spiel. Geschlossene Eingaben führen
+nicht zu einer Ausnahme durch den Eingabeleser.
 
-## Umfang und Grenzen
+## 8. Sprache zu Beginn auswählen ✅
 
-Die Umsetzung verwendet eine einfache Java-Klasse, Methoden, Arrays,
-Bedingungen und Schleifen. Die Hinweise sind Textzeichen; echte Farben,
-ein Tagesmodus, eine Wörterbuchprüfung für Ratewörter und gespeicherte
-Ergebnisse sind nicht Bestandteil dieser Version.
+**Beschreibung:** Vor dem Spiel wird die Sprache abgefragt:
 
-## Manuelle Überprüfung
-
-Im Projektordner kompilieren und starten:
-
-```sh
-javac -encoding UTF-8 Wordle.java
-java Wordle
+```text
+Choose your language. Press 1 for English and 2 for German.
+Sprache wählen: 1 = Englisch, 2 = Deutsch.
 ```
 
-Für Beispiele mit bekanntem Lösungswort kann die Wortliste in main
-vorübergehend auf ein Wort reduziert werden, zum Beispiel:
+**Beispiel:** `1` wählt englische Wörter und Texte, `2` deutsche Wörter und Texte.
 
-```java
-String[] words = {"SONNE"};
-```
+**Prüfkriterien:** Andere Eingaben wie `3`, Buchstaben oder leere Zeilen führen
+zu einer erneuten Abfrage. Äußere Leerzeichen sind erlaubt. Die Auswahl gilt
+für alle Runden bis zum Programmende. Zum Wechseln wird das Programm neu gestartet.
 
-Danach neu kompilieren und die beschriebenen Eingaben ausprobieren.
-Vor der Abgabe die ursprüngliche Liste mit zehn Wörtern wiederherstellen
-und erneut kompilieren.
+## Umfang und Überprüfung
+
+Die Umsetzung bleibt eine Java-Klasse mit Methoden, Arrays, Bedingungen und
+Schleifen. Es gibt keine Wörterbuchprüfung für Ratewörter, keinen Tagesmodus
+und keine gespeicherten Ergebnisse. Eine Schritt-für-Schritt-Anleitung steht
+in [manual.md](manual.md).
+
+Für einen gezielten Test kann das gewünschte Spracharray in `main`
+vorübergehend auf eine bekannte Lösung reduziert werden, zum Beispiel
+`String[] englishWords = {"APPLE"};`. Danach neu kompilieren, Englisch auswählen
+und die Tipps ausprobieren. Vor der Abgabe die ursprüngliche Wortliste
+wiederherstellen und erneut kompilieren.
